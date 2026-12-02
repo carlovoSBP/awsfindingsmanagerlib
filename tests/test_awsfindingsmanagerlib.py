@@ -89,7 +89,8 @@ class TestValidateFilters(TestCase):
 
 class TestValidateUpdates(TestCase):
     def test_valid_updates(self):
-        first_rule_updates = CORRECT_RULES[0]["UpdatesToFilteredFindings"]
+        # A copy: the module-level rules are shared with the tests that build a Rule from them.
+        first_rule_updates = dict(CORRECT_RULES[0]["UpdatesToFilteredFindings"])
         first_rule_updates["FindingIdentifiers"] = [
             {
                 "Id": "SomeFindingId",
