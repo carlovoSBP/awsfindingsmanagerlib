@@ -11,7 +11,9 @@ authors = [
 # Spelled to the patch for 3.11, whose current release is the floor (ADR-0060); `.python-version`
 # names the same one, so uv fetches it rather than settling for an older 3.11 on the machine.
 requires-python = ">=3.11.18"
-dependencies = []
+dependencies = [
+    "boto3>=1.42.93",
+]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 classifiers = [
@@ -44,6 +46,12 @@ Issues = "https://github.com/carlovoSBP/awsfindingsmanagerlib/issues"
 # `[tool.commitizen] changelog_file`, the file every release updates.
 Changelog = "https://github.com/carlovoSBP/awsfindingsmanagerlib/blob/HEAD/docs/reference/changelog.md"
 Documentation = "https://carlovosbp.github.io/awsfindingsmanagerlib/"
+
+[project.optional-dependencies]
+lambda = [
+    "aws-lambda-powertools>=3.28.0",
+    "pyyaml>=6.0.3",
+]
 
 [dependency-groups]
 dev = [
@@ -174,7 +182,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.pydocstyle]
-convention = "google"
+convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 # Tests assert (S101), may use the plain random module (S311), hold mutable class defaults
