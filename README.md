@@ -1,86 +1,31 @@
 # awsfindingsmanagerlib
 
+[![Version](https://img.shields.io/badge/version-0.0.0-blue)](https://pypi.org/project/awsfindingsmanagerlib/)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue?logo=python&logoColor=white)](https://www.python.org)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://opensource.org/license/apache-2.0)
+[![Documentation: Diátaxis](https://img.shields.io/badge/docs-Di%C3%A1taxis-009485?logo=readthedocs&logoColor=white)](https://diataxis.fr/)
+[![Build](https://img.shields.io/badge/build-unknown-lightgrey)](https://github.com/features/actions)
+[![Coverage](https://img.shields.io/badge/coverage-unknown-lightgrey)](https://coverage.readthedocs.io/)
+[![pyscn quality](https://img.shields.io/badge/pyscn-not%20rated-lightgrey)](https://pyscn.ludo-tech.org)
+
 Rule-based Python library for managing and suppressing findings in AWS Security Hub and its integrated services
 
-Full documentation, including rule syntax and code examples, is available
-[here](https://schubergphilis-ep.github.io/awsfindingsmanagerlib/).
+## Usage
 
-## Features
+Legacy: `pip install awsfindingsmanagerlib`
 
-- Rules map directly onto the `get_findings`/`batch_update_findings` boto3 API, so anything the
-  Security Hub API supports as a filter or update is available without extra abstraction.
-- A `Manager` lets you set shared defaults (filters, updates, note handling) once and have
-  individual rules override only what differs.
-- Regex matching on string fields (`ExtraFeatures.RegexStringFilters`), not natively supported by
-  the API, is layered on top.
-- JSON-formatted suppression notes (`ExtraFeatures.NoteTextConfig`) merge into existing
-  JSON-formatted note metadata, e.g. to coexist with a ticketing system's own note fields.
-- Ready-made AWS Lambda handlers (`awsfindingsmanagerlib[lambda]`) for running suppression on a schedule, or
-  as an event-driven pipeline reacting to new findings and to rules-file changes.
+Preferred: `uv add awsfindingsmanagerlib`
 
-## Installation
+## Documentation
 
-```bash
-uv add awsfindingsmanagerlib
-# or, with the AWS Lambda handlers:
-uv add 'awsfindingsmanagerlib[lambda]'
-```
+Full documentation lives in [`docs/`](docs/index.md) — build and open it with `./workflow.cmd document`, or read it online once GitHub Pages is enabled for the repository (`./workflow.cmd document.deploy-github` publishes it).
 
-```bash
-pip install awsfindingsmanagerlib
-# or
-pip install 'awsfindingsmanagerlib[lambda]'
-```
-
-## Quick start
-
-```python
-from pathlib import Path
-
-import boto3
-import yaml
-
-from awsfindingsmanagerlib import Rule
-
-
-with Path("rules.yaml").open() as file:
-    rules = yaml.safe_load(file)["Rules"]
-
-client = boto3.client("securityhub")
-
-rule = Rule(**rules[0], client=client)
-rule.get_and_update()
-```
-
-See the [documentation](https://schubergphilis-ep.github.io/awsfindingsmanagerlib/) for the full rule syntax,
-the `Manager` API for managing many rules at once, and how to run awsfindingsmanagerlib as an AWS Lambda.
-
-## Upgrading
-
-Coming from 1.x? Version 2.0 is a rewrite with a different rules schema and Python API.
-See [UPGRADING.md](UPGRADING.md).
-
-## Developing further
+## Developing
 
 > Development flow as [Paleofuturistic Python](https://github.com/schubergphilis/paleofuturistic_python)
 
-Prerequisite: [uv](https://docs.astral.sh/uv/)
+Prerequisite: [uv](https://docs.astral.sh/uv/). Every development action runs through `./workflow.cmd <task>` — the first run bootstraps the environment automatically.
 
-### Setup
+The one command to remember is `./workflow.cmd verify`: it lints, type-checks, tests, builds, and checks that the badges above and the coverage bar match what the tools measured. It is exactly what the pre-push hook and CI run, so a green run here means a green pipeline. Add `--write` when it tells you a badge is stale and it updates them. The hooks cover the rest — the staged files on every commit, `verify` on every push.
 
-- Fork and clone this repository.
-- Download additional dependencies: `uv sync --all-extras --dev`
-- Optional: validate the setup with `uv run python -m unittest`
-
-### Workflow
-
-- Download dependencies (if you need any): `uv add some_lib_you_need`
-- Develop (optional, tinker: `uvx --with-editable . ptpython`)
-- QA:
-    - Format: `uv run ruff format`
-    - Lint: `uv run ruff check`
-    - Type check: `uv run mypy`
-    - Test: `uv run python -m unittest`
-- Build (to validate it works): `uv build`
-- Review documentation updates: `uv run mkdocs serve`
-- Make a pull request.
+The scaffold manual lives in the docs' **Developer** section: start with [First-run setup](docs/developer/tutorials/first-run-setup.md); the full command list is in the [Invoke task catalog](docs/developer/reference/invoke-tasks.md).
