@@ -31,6 +31,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # The called workflow requests it for minting index credentials behind a fenced index, and
+      # a called workflow gets no more than its caller grants.
+      id-token: write
     uses: ./.github/workflows/build-deps-image.yaml
 
   detect:
