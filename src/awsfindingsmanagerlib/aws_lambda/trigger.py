@@ -13,7 +13,10 @@ import json
 import os
 from typing import Any
 
-from awsfindingsmanagerlib.aws_lambda.clients import get_s3_client, get_sqs_client
+from awsfindingsmanagerlib.aws_lambda.clients import (
+    get_s3_client,
+    get_sqs_client,
+)
 from awsfindingsmanagerlib.aws_lambda.logging import get_logger
 from awsfindingsmanagerlib.aws_lambda.rules_backend import load_rules
 

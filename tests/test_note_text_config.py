@@ -1,3 +1,4 @@
+# pylint: disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,protected-access,unspecified-encoding,too-many-public-methods
 from unittest import TestCase
 
 from awsfindingsmanagerlib.note_text_config import NoteTextConfig

@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TypeVar
+from typing import ClassVar, TypeVar
 
 TInput = TypeVar("TInput")
 
@@ -46,10 +46,8 @@ class Filter[TInput, TFilter: Criterion](ABC):
     criterions: tuple[TFilter, ...]
     combined_comparison: Callable = any
 
-    @property
-    @abstractmethod
-    def criterion_type(self) -> type:
-        """The type of criterion this class relates to."""
+    # The type of criterion this class relates to; every concrete filter sets it.
+    criterion_type: ClassVar[type]
 
     def match(self, finding_value: TInput) -> bool:
         """

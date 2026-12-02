@@ -58,7 +58,8 @@ def lambda_handler(
             manager.get_and_update_all()
         except Exception:
             LOGGER.exception(
-                "Failed to process rule from SQS record %s.", record.get("messageId")
+                "Failed to process rule from SQS record %s.",
+                record.get("messageId"),
             )
             batch_item_failures.append({"itemIdentifier": record["messageId"]})
 

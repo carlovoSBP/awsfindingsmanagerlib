@@ -1,11 +1,11 @@
 # awsfindingsmanagerlib
 
 [![Version](https://img.shields.io/badge/version-0.0.0-blue)](https://pypi.org/project/awsfindingsmanagerlib/)
-[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue?logo=python&logoColor=white)](https://www.python.org)
+[![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14%20%7C%203.15-blue?logo=python&logoColor=white)](https://www.python.org)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://opensource.org/license/apache-2.0)
 [![Documentation: Diátaxis](https://img.shields.io/badge/docs-Di%C3%A1taxis-009485?logo=readthedocs&logoColor=white)](https://diataxis.fr/)
 [![Build](https://github.com/carlovoSBP/awsfindingsmanagerlib/actions/workflows/continuous-integration.yaml/badge.svg?branch=main)](https://github.com/carlovoSBP/awsfindingsmanagerlib/actions/workflows/continuous-integration.yaml)
-[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://coverage.readthedocs.io/)
+[![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)](https://coverage.readthedocs.io/)
 [![pyscn quality](https://img.shields.io/badge/pyscn-A-brightgreen)](https://pyscn.ludo-tech.org)
 
 Rule-based Python library for managing and suppressing findings in AWS Security Hub and its integrated services

@@ -48,14 +48,14 @@ def load_rules(s3_client: BaseClient | None = None) -> dict[str, Any]:
 
     if bucket_name and object_name:
         if s3_client is None:
-            msg = (
+            missing_client = (
                 "S3_BUCKET_NAME and S3_OBJECT_NAME are set, but no s3_client was provided "
                 "to load_rules()."
             )
-            raise ValueError(msg)
+            raise ValueError(missing_client)
         response = s3_client.get_object(Bucket=bucket_name, Key=object_name)
         return safe_load(response["Body"].read())
 
     rules_path = os.environ.get("RULES_PATH", "rules.yaml")
-    with Path(rules_path).open() as file:
+    with Path(rules_path).open(encoding="utf-8") as file:
         return safe_load(file)

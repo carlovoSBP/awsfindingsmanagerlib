@@ -1,7 +1,7 @@
 """AWS SecurityHub Finding String Filters."""
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, member
 from functools import partial
 from typing import ClassVar
 
@@ -12,8 +12,8 @@ from .string import _get_combined_comparison, _StringLikeCriterion
 class MapStringComparisons(Enum):
     """The available map string comparison operations linked to their functions."""
 
-    EQUALS = partial(str.__eq__)
-    NOT_EQUALS = partial(str.__ne__)
+    EQUALS = member(partial(str.__eq__))
+    NOT_EQUALS = member(partial(str.__ne__))
 
 
 @dataclass

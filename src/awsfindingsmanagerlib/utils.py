@@ -136,4 +136,11 @@ def are_keys_in_dataclass_fields(dict_: dict, dataclass_: type) -> bool:
     bool
         True if all keys in the dict are fields in the dataclass, False otherwise
     """
-    return are_keys_in_collection(dict_, {field.name for field in fields(dataclass_)})
+    return are_keys_in_collection(
+        dict_,
+        {
+            field.name
+            # `dataclass_` is a dataclass type by contract, but is annotated as plain `type`.
+            for field in fields(dataclass_)  # ty: ignore[invalid-argument-type]
+        },
+    )

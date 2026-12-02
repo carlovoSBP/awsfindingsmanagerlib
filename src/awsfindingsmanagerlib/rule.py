@@ -50,7 +50,9 @@ class Rule:
 
     def _validate_extra_features(self) -> None:
         """Validate ExtraFeatures."""
-        unknown_features = set(self.ExtraFeatures).difference(ALLOWED_EXTRA_FEATURES)
+        unknown_features = set(self.ExtraFeatures).difference(
+            ALLOWED_EXTRA_FEATURES
+        )
         if unknown_features:
             msg = f"Unsupported extra feature(s): {sorted(unknown_features)}"
             raise ValueError(msg)
@@ -104,14 +106,18 @@ class Rule:
     ) -> dict[str, Any]:
         """Create the note dictionary for JSON note update mode by merging existing note metadata with the new note updates."""
         note_dict = (
-            self._parse_note_text_json(finding_note_text) if finding_note_text else {}
+            self._parse_note_text_json(finding_note_text)
+            if finding_note_text
+            else {}
         )
         key = self._note_text_config.Key
         note_dict[key] = note_text_update
         return note_dict
 
     def _create_simple_updates(
-        self, findings: list[dict[str, Any]], overrides: dict[str, Any] | None = None
+        self,
+        findings: list[dict[str, Any]],
+        overrides: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if overrides is None:
             overrides = {}
@@ -182,7 +188,9 @@ class Rule:
                 }
             ]
         )
-        return [self._create_simple_updates(**config) for config in updates_configs]
+        return [
+            self._create_simple_updates(**config) for config in updates_configs
+        ]
 
     def _validate_updates_to_filtered_findings(self) -> None:
         """Validate the UpdatesToFilteredFindings argument.
@@ -243,7 +251,9 @@ class Rule:
 
         LOGGER.info("Number of processed findings: %d", len(processed))
         if unprocessed:
-            LOGGER.warning("Number of unprocessed findings: %d", len(unprocessed))
+            LOGGER.warning(
+                "Number of unprocessed findings: %d", len(unprocessed)
+            )
             return True
 
         return False
@@ -266,7 +276,9 @@ class Rule:
         any_unprocessed = False
 
         for update in updates:
-            any_unprocessed = self._batch_update_findings(update) or any_unprocessed
+            any_unprocessed = (
+                self._batch_update_findings(update) or any_unprocessed
+            )
 
         return any_unprocessed
 
@@ -315,7 +327,9 @@ class Rule:
             (
                 any(
                     aws_security_finding_filters.match(value)
-                    for value in get_values_by_boto_argument(finding, filter_name)
+                    for value in get_values_by_boto_argument(
+                        finding, filter_name
+                    )
                 )
             )
             for filter_name, aws_security_finding_filters in filters.items()

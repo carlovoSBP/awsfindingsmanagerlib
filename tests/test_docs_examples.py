@@ -1,3 +1,4 @@
+# pylint: disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,protected-access,unspecified-encoding,too-many-public-methods
 """Load every YAML rules example in docs/index.md through Rule/Manager so they cannot silently
 break (e.g. the "ExtraFeatures next to DefaultRuleInput" and "NoteTextConfig Key survives a
 plaintext override" bugs, both found while validating a real deployment against this library).
@@ -19,7 +20,9 @@ os.environ.setdefault("AWS_ACCESS_KEY_ID", "ASIA000AAA")
 os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "abc123")
 os.environ.setdefault("AWS_SESSION_TOKEN", "abc123token")
 
-SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client("securityhub")
+SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client(
+    "securityhub"
+)
 
 YAML_FENCE_RE = re.compile(r"```yaml\n(.*?)```", re.DOTALL)
 
@@ -34,7 +37,8 @@ class TestDocsRuleExamples(TestCase):
         for markdown_path in ("docs/index.md", "UPGRADING.md"):
             blocks = _extract_yaml_blocks(markdown_path)
             self.assertTrue(
-                blocks, f"Expected at least one ```yaml block in {markdown_path}"
+                blocks,
+                f"Expected at least one ```yaml block in {markdown_path}",
             )
             for block in blocks:
                 with self.subTest(markdown_path=markdown_path, block=block):
@@ -59,6 +63,8 @@ class TestDocsRuleExamples(TestCase):
         with Path("docs/examples/rules.yaml").open() as file:
             rules = yaml.safe_load(file)
 
-        manager = Manager(**rules["ManagerConfig"], client=SECURITYHUB_SESSION_CLIENT)
+        manager = Manager(
+            **rules["ManagerConfig"], client=SECURITYHUB_SESSION_CLIENT
+        )
         registered_rules = manager.set_rules(rules["Rules"])
         self.assertEqual(len(registered_rules), len(rules["Rules"]))

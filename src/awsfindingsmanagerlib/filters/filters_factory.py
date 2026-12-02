@@ -48,7 +48,9 @@ def match_to_filter_type(
     return next(
         filter_type.value
         for filter_type in AllFilters
-        if are_keys_in_dataclass_fields(filter_dict, filter_type.value.criterion_type)
+        if are_keys_in_dataclass_fields(
+            filter_dict, filter_type.value.criterion_type
+        )
     )
 
 
@@ -72,9 +74,32 @@ def create_filters(
     filter_type = match_to_filter_type(filters_dicts[0])
     return filter_type(
         criterions=tuple(
-            filter_type.criterion_type(**comparison) for comparison in filters_dicts
+            filter_type.criterion_type(**comparison)
+            for comparison in filters_dicts
         )
     )
+
+
+def _validate_patterns(patterns: object) -> None:
+    """Check that the patterns of one regex string filter are a list of strings."""
+    if not isinstance(patterns, list):
+        msg = "Each value in 'ExtraFeatures.RegexStringFilters' should be a list of regex strings"
+        raise TypeError(msg)
+    if not all(isinstance(pattern, str) for pattern in patterns):
+        msg = "Each pattern in 'ExtraFeatures.RegexStringFilters' should be a string"
+        raise TypeError(msg)
+
+
+def _compile_criterions(field_name: str, patterns: list[str]) -> list[Any]:
+    """Compile each pattern into a criterion, naming the field when one is invalid."""
+    criterions = []
+    for pattern in patterns:
+        try:
+            criterions.append(RegexStringFilter.criterion_type(Value=pattern))
+        except ValueError as exc:
+            msg = f"Invalid regex pattern '{pattern}' for '{field_name}': {exc}"
+            raise ValueError(msg) from exc
+    return criterions
 
 
 def create_regex_string_filters(
@@ -91,23 +116,11 @@ def create_regex_string_filters(
         validate_filters(
             {field_name: [{"Value": "dummy", "Comparison": "EQUALS"}]}, client
         )
-        if not isinstance(patterns, list):
-            msg = "Each value in 'ExtraFeatures.RegexStringFilters' should be a list of regex strings"
-            raise TypeError(msg)
-        if not all(isinstance(pattern, str) for pattern in patterns):
-            msg = (
-                "Each pattern in 'ExtraFeatures.RegexStringFilters' should be a string"
-            )
-            raise TypeError(msg)
+        _validate_patterns(patterns)
+        criterions = _compile_criterions(field_name, patterns)
 
-        criterions = []
-        for pattern in patterns:
-            try:
-                criterions.append(RegexStringFilter.criterion_type(Value=pattern))
-            except ValueError as exc:
-                msg = f"Invalid regex pattern '{pattern}' for '{field_name}': {exc}"
-                raise ValueError(msg) from exc
-
-        compiled_filters[field_name] = RegexStringFilter(criterions=tuple(criterions))
+        compiled_filters[field_name] = RegexStringFilter(
+            criterions=tuple(criterions)
+        )
 
     return compiled_filters

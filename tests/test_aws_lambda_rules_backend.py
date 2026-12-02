@@ -1,3 +1,4 @@
+# pylint: disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,protected-access,unspecified-encoding,too-many-public-methods
 import io
 import json
 import os
@@ -44,7 +45,10 @@ class TestLoadRules(TestCase):
         with (
             patch.dict(
                 "os.environ",
-                {"S3_BUCKET_NAME": "test-bucket", "S3_OBJECT_NAME": "rules.yaml"},
+                {
+                    "S3_BUCKET_NAME": "test-bucket",
+                    "S3_OBJECT_NAME": "rules.yaml",
+                },
                 clear=False,
             ),
             stub_boto_client(
@@ -66,7 +70,10 @@ class TestLoadRules(TestCase):
         with (
             patch.dict(
                 "os.environ",
-                {"S3_BUCKET_NAME": "test-bucket", "S3_OBJECT_NAME": "rules.yaml"},
+                {
+                    "S3_BUCKET_NAME": "test-bucket",
+                    "S3_OBJECT_NAME": "rules.yaml",
+                },
                 clear=False,
             ),
             self.assertRaises(ValueError),

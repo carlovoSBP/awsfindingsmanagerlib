@@ -1,3 +1,4 @@
+# pylint: disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,protected-access,unspecified-encoding,too-many-public-methods
 import datetime as dt
 import json
 import os
@@ -34,9 +35,13 @@ with Path("tests/fixtures/rules/broken_rules.yaml").open() as file:
     BROKEN_RULES = yaml.safe_load(file)["Rules"]
 with Path("tests/fixtures/rules/condensed_rules.yaml").open() as file:
     CONDENSED_RULES = yaml.safe_load(file)
-with Path("tests/fixtures/rules/all_filter_types_match_rules.yaml").open() as file:
+with Path(
+    "tests/fixtures/rules/all_filter_types_match_rules.yaml"
+).open() as file:
     ALL_FILTER_TYPES_MATCH_RULES = yaml.safe_load(file)["Rules"]
-with Path("tests/fixtures/rules/all_filter_types_no_match_rules.yaml").open() as file:
+with Path(
+    "tests/fixtures/rules/all_filter_types_no_match_rules.yaml"
+).open() as file:
     ALL_FILTER_TYPES_NO_MATCH_RULES = yaml.safe_load(file)["Rules"]
 with Path("tests/fixtures/rules/json_update_rules.yaml").open() as file:
     JSON_RULES = yaml.safe_load(file)["Rules"]
@@ -57,10 +62,14 @@ with Path("tests/fixtures/calls/json_updates.json").open() as file:
     JSON_UPDATES = json.load(file)
 with Path("tests/fixtures/calls/json_grouped_updates.json").open() as file:
     JSON_GROUPED_UPDATES = json.load(file)
-with Path("tests/fixtures/responses/json_update_grouped_findings.json").open() as file:
+with Path(
+    "tests/fixtures/responses/json_update_grouped_findings.json"
+).open() as file:
     JSON_UPDATE_GROUPED_FINDINGS = json.load(file)
 
-SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client("securityhub")
+SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client(
+    "securityhub"
+)
 
 
 class TestSmoke(TestCase):
@@ -100,11 +109,15 @@ class TestValidateUpdates(TestCase):
 class TestGetValuesByBotoArgument(TestCase):
     def test_regular_field_returns_single_value(self):
         finding = {"Title": "Some title"}
-        self.assertEqual(get_values_by_boto_argument(finding, "Title"), ["Some title"])
+        self.assertEqual(
+            get_values_by_boto_argument(finding, "Title"), ["Some title"]
+        )
 
     def test_regular_missing_field_returns_empty_list(self):
         finding = {"Title": "Some title"}
-        self.assertEqual(get_values_by_boto_argument(finding, "Description"), [])
+        self.assertEqual(
+            get_values_by_boto_argument(finding, "Description"), []
+        )
 
     def test_special_case_nested_list_path(self):
         finding = {
@@ -126,7 +139,9 @@ class TestGetValuesByBotoArgument(TestCase):
                 {},
             ]
         }
-        self.assertEqual(get_values_by_boto_argument(finding, "ResourceId"), ["res-1"])
+        self.assertEqual(
+            get_values_by_boto_argument(finding, "ResourceId"), ["res-1"]
+        )
 
     def test_empty_tags(self):
         finding = {"Tags": {}}
@@ -138,7 +153,9 @@ class TestGetValuesByBotoArgument(TestCase):
                 {"Tags": {}},
             ]
         }
-        self.assertEqual(get_values_by_boto_argument(finding, "ResourceTags"), [])
+        self.assertEqual(
+            get_values_by_boto_argument(finding, "ResourceTags"), []
+        )
 
     def test_empty_types(self):
         finding = {"Types": []}
@@ -289,7 +306,9 @@ class TestRuleDataclass(TestCase):
         fake_paginator.paginate.return_value = iter(pages)
 
         with (
-            patch.object(rule.client, "get_paginator", return_value=fake_paginator),
+            patch.object(
+                rule.client, "get_paginator", return_value=fake_paginator
+            ),
             self.assertLogs("awsfindingsmanagerlib.rule", level="INFO") as logs,
         ):
             self.assertTrue(rule.get_and_update())
@@ -312,7 +331,10 @@ class TestRuleDataclass(TestCase):
                     "Note": {"UpdatedBy": "awsfindingsmanagerlib"}
                 },
                 "ExtraFeatures": {
-                    "NoteTextConfig": {"Mode": "jsonUpdate", "Key": "suppressionReason"}
+                    "NoteTextConfig": {
+                        "Mode": "jsonUpdate",
+                        "Key": "suppressionReason",
+                    }
                 },
             },
         )
@@ -332,7 +354,8 @@ class TestRuleDataclass(TestCase):
 
     def test_manager_apply(self):
         manager = Manager(
-            **CONDENSED_RULES["ManagerConfig"], client=SECURITYHUB_SESSION_CLIENT
+            **CONDENSED_RULES["ManagerConfig"],
+            client=SECURITYHUB_SESSION_CLIENT,
         )
         manager.set_rules(CONDENSED_RULES["Rules"])
         with stub_boto_client(
@@ -360,7 +383,9 @@ class TestRuleDataclass(TestCase):
         with stub_boto_client(
             SECURITYHUB_SESSION_CLIENT,
             [
-                BotoStubCall("get_findings", {"Findings": [FINDING_GROOMED]}, FILTERS),
+                BotoStubCall(
+                    "get_findings", {"Findings": [FINDING_GROOMED]}, FILTERS
+                ),
                 BotoStubCall("batch_update_findings", PROCESSED, JSON_UPDATES),
             ],
         ):
@@ -378,7 +403,9 @@ class TestRuleDataclass(TestCase):
                     FILTERS,
                 ),
                 *[
-                    BotoStubCall("batch_update_findings", PROCESSED, grouped_update)
+                    BotoStubCall(
+                        "batch_update_findings", PROCESSED, grouped_update
+                    )
                     for grouped_update in JSON_GROUPED_UPDATES
                 ],
             ],
@@ -425,7 +452,9 @@ class TestRuleDataclass(TestCase):
         with stub_boto_client(
             SECURITYHUB_SESSION_CLIENT,
             [
-                BotoStubCall("batch_update_findings", UNPROCESSED, JSON_UPDATES),
+                BotoStubCall(
+                    "batch_update_findings", UNPROCESSED, JSON_UPDATES
+                ),
             ],
         ):
             result = manager.process_finding(FINDING_GROOMED)
@@ -434,7 +463,9 @@ class TestRuleDataclass(TestCase):
 
     def test_match(self):
         for all_filter_type_match_rule in ALL_FILTER_TYPES_MATCH_RULES:
-            with self.subTest(all_filter_type_match_rule=all_filter_type_match_rule):
+            with self.subTest(
+                all_filter_type_match_rule=all_filter_type_match_rule
+            ):
                 rule = Rule(
                     **all_filter_type_match_rule,
                     client=SECURITYHUB_SESSION_CLIENT,

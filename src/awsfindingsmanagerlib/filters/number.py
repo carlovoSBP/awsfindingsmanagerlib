@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, member
 from functools import partial
 from typing import ClassVar
 
@@ -12,15 +12,17 @@ from .filters_interface import Criterion, Filter
 class NumberComparisons(Enum):
     """The available number comparison operations linked to their functions."""
 
-    Eq = partial(float.__eq__)
-    Gt = partial(float.__gt__)
-    Gte = partial(float.__ge__)
-    Lt = partial(float.__lt__)
-    Lte = partial(float.__le__)
+    # `member()`: from Python 3.13 a bare `partial` in a class body is treated as a method,
+    # which would silently leave these out of the enum instead of making them members.
+    Eq = member(partial(float.__eq__))
+    Gt = member(partial(float.__gt__))
+    Gte = member(partial(float.__ge__))
+    Lt = member(partial(float.__lt__))
+    Lte = member(partial(float.__le__))
 
 
 def _set_second_argument(
-    func: Callable[[float, float], bool], b: float
+    func: Callable[..., bool], b: float
 ) -> Callable[[float], bool]:
     return lambda a: func(a, b)
 
@@ -54,7 +56,8 @@ class NumberCriterion(Criterion):
         self.comparison_functions = tuple(
             _set_second_argument(number_comparison.value, comparison_value)
             for number_comparison in NumberComparisons
-            if (comparison_value := getattr(self, number_comparison.name)) is not None
+            if (comparison_value := getattr(self, number_comparison.name))
+            is not None
         )
         if not self.comparison_functions:
             msg = "At least one comparison operation must be specified."

@@ -1,3 +1,4 @@
+# pylint: disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,protected-access,unspecified-encoding,too-many-public-methods
 import copy
 import os
 from pathlib import Path
@@ -24,7 +25,9 @@ with Path("tests/fixtures/rules/correct_rules.yaml").open() as file:
 with Path("tests/fixtures/rules/json_update_rules.yaml").open() as file:
     JSON_RULES_DOCUMENT = yaml.safe_load(file)
 
-SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client("securityhub")
+SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client(
+    "securityhub"
+)
 
 JSON_UPDATE_ENV = {"NOTE_TEXT_CONFIG_MODE": "jsonUpdate"}
 
@@ -45,15 +48,22 @@ class TestGetNoteTextConfigOverride(TestCase):
     def test_json_update_defaults_the_key_to_note(self):
         with _without_override_env(), patch.dict("os.environ", JSON_UPDATE_ENV):
             override = get_note_text_config_override()
+        assert override is not None
         self.assertEqual((override.Mode, override.Key), ("jsonUpdate", "Note"))
 
     def test_json_update_uses_the_configured_key(self):
         with patch.dict(
             "os.environ",
-            {"NOTE_TEXT_CONFIG_MODE": "jsonUpdate", "NOTE_TEXT_CONFIG_KEY": "Reason"},
+            {
+                "NOTE_TEXT_CONFIG_MODE": "jsonUpdate",
+                "NOTE_TEXT_CONFIG_KEY": "Reason",
+            },
         ):
             override = get_note_text_config_override()
-        self.assertEqual((override.Mode, override.Key), ("jsonUpdate", "Reason"))
+        assert override is not None
+        self.assertEqual(
+            (override.Mode, override.Key), ("jsonUpdate", "Reason")
+        )
 
     def test_plaintext_has_no_key(self):
         with (
@@ -61,6 +71,7 @@ class TestGetNoteTextConfigOverride(TestCase):
             patch.dict("os.environ", {"NOTE_TEXT_CONFIG_MODE": "plaintext"}),
         ):
             override = get_note_text_config_override()
+        assert override is not None
         self.assertEqual((override.Mode, override.Key), ("plaintext", ""))
 
     def test_rejects_an_unsupported_mode(self):
@@ -115,8 +126,12 @@ class TestApplyNoteTextConfigOverride(TestCase):
             forced,
         )
         self.assertNotIn("ExtraFeatures", result["Rules"][0])
-        self.assertEqual(result["Rules"][1]["ExtraFeatures"]["NoteTextConfig"], forced)
-        self.assertEqual(result["Rules"][2]["ExtraFeatures"]["NoteTextConfig"], forced)
+        self.assertEqual(
+            result["Rules"][1]["ExtraFeatures"]["NoteTextConfig"], forced
+        )
+        self.assertEqual(
+            result["Rules"][2]["ExtraFeatures"]["NoteTextConfig"], forced
+        )
         self.assertEqual(len(logs.records), 2)
         self.assertEqual(document, original)
 
@@ -136,11 +151,14 @@ class TestApplyNoteTextConfigOverride(TestCase):
 
     def test_every_rule_of_the_built_manager_uses_the_forced_config(self):
         document = copy.deepcopy(JSON_RULES_DOCUMENT)
-        document["Rules"].append(copy.deepcopy(CORRECT_RULES_DOCUMENT["Rules"][0]))
+        document["Rules"].append(
+            copy.deepcopy(CORRECT_RULES_DOCUMENT["Rules"][0])
+        )
 
         with _without_override_env(), patch.dict("os.environ", JSON_UPDATE_ENV):
             manager = Manager.from_rules_document(
-                apply_note_text_config_override(document), SECURITYHUB_SESSION_CLIENT
+                apply_note_text_config_override(document),
+                SECURITYHUB_SESSION_CLIENT,
             )
 
         note_text_configs = {

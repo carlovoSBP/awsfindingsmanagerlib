@@ -48,7 +48,9 @@ def get_note_text_config_override() -> NoteTextConfig | None:
     return NoteTextConfig(Mode=mode, Key=key)
 
 
-def apply_note_text_config_override(rules_document: dict[str, Any]) -> dict[str, Any]:
+def apply_note_text_config_override(
+    rules_document: dict[str, Any],
+) -> dict[str, Any]:
     """Apply the note text configuration forced by the environment to a rules document.
 
     Sets `ManagerConfig.DefaultRuleInput.ExtraFeatures.NoteTextConfig` to the forced
@@ -78,7 +80,9 @@ def apply_note_text_config_override(rules_document: dict[str, Any]) -> dict[str,
     default_input = document.setdefault("ManagerConfig", {}).setdefault(
         "DefaultRuleInput", {}
     )
-    default_input.setdefault("ExtraFeatures", {})["NoteTextConfig"] = dict(forced)
+    default_input.setdefault("ExtraFeatures", {})["NoteTextConfig"] = dict(
+        forced
+    )
 
     for index, rule in enumerate(document.get("Rules", []), start=1):
         extra_features = rule.get("ExtraFeatures", {})

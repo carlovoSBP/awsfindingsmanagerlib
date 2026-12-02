@@ -47,7 +47,9 @@ def lambda_handler(event: dict[str, Any], _context: object) -> dict[str, str]:
 
     try:
         manager = Manager.from_rules_document(
-            apply_note_text_config_override(load_rules(s3_client=get_s3_client())),
+            apply_note_text_config_override(
+                load_rules(s3_client=get_s3_client())
+            ),
             get_securityhub_client(),
         )
     except Exception:

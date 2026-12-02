@@ -1,3 +1,4 @@
+# pylint: disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,protected-access,unspecified-encoding,too-many-public-methods
 import os
 from pathlib import Path
 from unittest import TestCase
@@ -19,7 +20,9 @@ with Path("tests/fixtures/rules/correct_rules.yaml").open() as file:
 with Path("tests/fixtures/rules/condensed_rules.yaml").open() as file:
     CONDENSED_RULES_DOCUMENT = yaml.safe_load(file)
 
-SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client("securityhub")
+SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client(
+    "securityhub"
+)
 
 
 class TestFromRulesDocument(TestCase):
@@ -29,7 +32,9 @@ class TestFromRulesDocument(TestCase):
         )
         self.assertIsInstance(manager, Manager)
         registered_rules = manager._rules  # noqa: SLF001
-        self.assertEqual(len(registered_rules), len(CORRECT_RULES_DOCUMENT["Rules"]))
+        self.assertEqual(
+            len(registered_rules), len(CORRECT_RULES_DOCUMENT["Rules"])
+        )
 
     def test_with_manager_config(self):
         manager = Manager.from_rules_document(
@@ -37,7 +42,9 @@ class TestFromRulesDocument(TestCase):
         )
         self.assertIsInstance(manager, Manager)
         registered_rules = manager._rules  # noqa: SLF001
-        self.assertEqual(len(registered_rules), len(CONDENSED_RULES_DOCUMENT["Rules"]))
+        self.assertEqual(
+            len(registered_rules), len(CONDENSED_RULES_DOCUMENT["Rules"])
+        )
 
     def test_requires_a_rules_key(self):
         with self.assertRaises(ValueError):
@@ -49,7 +56,9 @@ class TestFromRulesDocument(TestCase):
         rules = {
             "ManagerConfig": {
                 "DefaultRuleInput": {},
-                "ExtraFeatures": {"NoteTextConfig": {"Mode": "jsonUpdate", "Key": "x"}},
+                "ExtraFeatures": {
+                    "NoteTextConfig": {"Mode": "jsonUpdate", "Key": "x"}
+                },
             },
             "Rules": [],
         }
@@ -92,12 +101,19 @@ class TestSetRulesDoesNotShareMutableState(TestCase):
             ]
         )
 
-        self.assertEqual(rules[0].UpdatesToFilteredFindings["Note"]["Text"], "note A")
-        self.assertEqual(rules[1].UpdatesToFilteredFindings["Note"]["Text"], "note B")
         self.assertEqual(
-            manager.DefaultRuleInput["UpdatesToFilteredFindings"]["Note"]["Text"],
+            rules[0].UpdatesToFilteredFindings["Note"]["Text"], "note A"
+        )
+        self.assertEqual(
+            rules[1].UpdatesToFilteredFindings["Note"]["Text"], "note B"
+        )
+        self.assertEqual(
+            manager.DefaultRuleInput["UpdatesToFilteredFindings"]["Note"][
+                "Text"
+            ],
             "placeholder",
         )
         self.assertIsNot(
-            rules[0].UpdatesToFilteredFindings, rules[1].UpdatesToFilteredFindings
+            rules[0].UpdatesToFilteredFindings,
+            rules[1].UpdatesToFilteredFindings,
         )

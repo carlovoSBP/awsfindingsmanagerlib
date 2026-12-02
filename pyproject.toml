@@ -8,9 +8,9 @@ keywords = []
 authors = [
     {name = "Schuberg Philis", email = "int-mcaf@schubergphilis.com"},
 ]
-# Spelled to the patch for 3.11, whose current release is the floor (ADR-0060); `.python-version`
-# names the same one, so uv fetches it rather than settling for an older 3.11 on the machine.
-requires-python = ">=3.11.18"
+# 3.12, not the template's 3.11 floor: the library uses PEP 695 type parameter syntax
+# (`class Criterion[TInput]`), which only parses from 3.12. `.python-version` names the same floor.
+requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.42.93",
 ]
@@ -18,7 +18,6 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 classifiers = [
     # Python versions supported by the package
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -60,8 +59,16 @@ dev = [
     {include-group = "document"},
     {include-group = "lint"},
     {include-group = "grade"},
+    {include-group = "lambda"},
     {include-group = "security"},
     {include-group = "test"},
+]
+# The `lambda` extra's own dependencies, so `uv sync` and `uv run` give the linters and the type
+# checker the modules `aws_lambda/` imports; a published extra is not installed by default.
+# Keep the specifiers in step with `[project.optional-dependencies] lambda` above.
+lambda = [
+    "aws-lambda-powertools>=3.28.0",
+    "pyyaml>=6.0.3",
 ]
 # What `build.package` runs over the built files: twine renders the metadata and README the
 # way PyPI will, check-wheel-contents inspects the wheel's layout.
@@ -77,7 +84,7 @@ document = [
     "properdocs-theme-mkdocs==1.6.7",
     "mkdocs-include-markdown-plugin==7.3.1",
     "mkdocstrings[python]==1.0.8",
-    # Needs Python 3.11.5; the 3.11 floor is the current patch release for it (ADR-0060).
+    # Needs Python 3.11.5; the 3.12 floor of this project is above that.
     "pymdown-extensions==13.1",
 ]
 lint = [
@@ -158,7 +165,7 @@ chore = "Chores"
 revert = "Reverts"
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 # The `line_length` answer, for `src/` and `tests/`. The tooling under `_CI/` keeps the
 # template's 120 through its own `_CI/pyproject.toml`, which ruff resolves for that tree
 # (ADR-0061). Black's default of 88 quickly feels overly restricted, so the template's is 120.
@@ -179,6 +186,9 @@ ignore = [
     "COM812",  # missing-trailing-comma (conflicts with formatter)
     "Q000",    # bad-quotes-inline-string (conflicts with format.quote-style)
     "Q003",    # avoidable-escaped-quote (the formatter chooses the quotes, under quote-style)
+    # This project never enforced a line width on strings and comments: the formatter wraps code,
+    # and long docstring/message lines are left to the author, as before the template upgrade.
+    "E501",    # line-too-long
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -187,7 +197,9 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 # Tests assert (S101), may use the plain random module (S311), hold mutable class defaults
 # such as parametrize tables (RUF012) and compare against literal expected values (PLR2004).
-"tests/*.py" = ["S101", "S311", "RUF012", "PLR2004"]
+# The suite is unittest-style without annotations or docstrings, as it was before the template
+# upgrade, so the annotation (ANN), docstring (D) and pytest-style (PT) families stay off here.
+"tests/*.py" = ["S101", "S311", "RUF012", "PLR2004", "ANN", "D", "PT"]
 
 [tool.ruff.format]
 # The `quote_style` answer, for `src/` and `tests/`; `_CI/` keeps the template's single
@@ -258,6 +270,11 @@ disable = [
     "too-many-statements",
     "too-many-locals",
     "too-many-instance-attributes",
+    # The PascalCase fields (`Filters`, `Mode`, `Eq`, ...) mirror the AWS Security Hub API and the
+    # rules documents users write, so they are public API and cannot be renamed. ruff's N rules
+    # still govern naming everywhere else.
+    "invalid-name",
+    "broad-exception-caught",    # the Lambda handlers catch broadly on purpose to report and re-raise; ruff BLE001 governs
     # Covered by ruff
     "line-too-long",             # ruff E501, which reads a width per tree: `line_length` for src/ and tests/, 120 for _CI/
     "unused-argument",           # handled by ruff ARG rules
@@ -358,7 +375,6 @@ exclude-newer = "2026-12-02T00:00:00Z"
 [tool.tox]
 requires = ["tox>=4.21", "tox-uv>=1.16"]
 env_list = [
-    "py311",
     "py312",
     "py313",
     "py314",
@@ -368,6 +384,8 @@ env_list = [
 [tool.tox.env_run_base]
 runner = "uv-venv-lock-runner"
 dependency_groups = ["test"]
+# The suite imports PyYAML and the Lambda handlers' dependencies, which live in this extra.
+extras = ["lambda"]
 # Per-env coverage data file so `tox run-parallel` doesn't race two writers
 # (pytest-cov + xdist already produces parallel-mode files; without this each
 # env scans the same project root and combines partially-written DBs from the
@@ -403,4 +421,4 @@ commands = [
 # Use `./workflow.cmd develop.bump-uv` rather than editing this line: it moves the tag and
 # re-resolves the digest in one step. A reference carrying both resolves to the *digest*, so a
 # hand-bumped tag left beside the old digest silently keeps building the previous image.
-base-image = "ghcr.io/astral-sh/uv:0.13.10-python3.11-trixie-slim@sha256:e91362c13eaf2fbe46161077a5a0092d14a01f5de3684e78d9f66484988e8fce"
+base-image = "ghcr.io/astral-sh/uv:0.13.10-python3.12-trixie-slim@sha256:a3fdff607889036fef414975e3701d14a2b6734ffec10cbdd5ce60d2b6c8853a"

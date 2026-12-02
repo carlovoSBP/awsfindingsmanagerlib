@@ -14,12 +14,16 @@ def _validate_call_params(
     session_client: BaseClient | None = None,
 ) -> None:
     if not session_client:
-        session_client = botocore.session.get_session().create_client("securityhub")
+        session_client = botocore.session.get_session().create_client(
+            "securityhub"
+        )
 
     validate_call_params(stub_responses, session_client)
 
 
-def validate_filters(filters: dict, session_client: BaseClient | None = None) -> None:
+def validate_filters(
+    filters: dict, session_client: BaseClient | None = None
+) -> None:
     """Validate AWS SecurityHub filters to get findings.
 
     Parameters
@@ -47,7 +51,9 @@ def validate_filters(filters: dict, session_client: BaseClient | None = None) ->
     )
 
 
-def validate_updates(updates: dict, session_client: BaseClient | None = None) -> None:
+def validate_updates(
+    updates: dict, session_client: BaseClient | None = None
+) -> None:
     """Validate AWS SecurityHub updates to findings.
 
     Parameters
@@ -67,7 +73,10 @@ def validate_updates(updates: dict, session_client: BaseClient | None = None) ->
         [
             BotoStubCall(
                 method="batch_update_findings",
-                service_response={"ProcessedFindings": [], "UnprocessedFindings": []},
+                service_response={
+                    "ProcessedFindings": [],
+                    "UnprocessedFindings": [],
+                },
                 expected_params=updates,
             )
         ],

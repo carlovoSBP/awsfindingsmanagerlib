@@ -1,3 +1,4 @@
+# pylint: disable=missing-module-docstring,missing-class-docstring,missing-function-docstring,protected-access,unspecified-encoding,too-many-public-methods
 import json
 import os
 from pathlib import Path
@@ -41,7 +42,9 @@ with Path("tests/fixtures/responses/processed.json").open() as file:
 with Path("tests/fixtures/responses/unprocessed.json").open() as file:
     UNPROCESSED = json.load(file)
 
-SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client("securityhub")
+SECURITYHUB_SESSION_CLIENT = botocore.session.get_session().create_client(
+    "securityhub"
+)
 SQS_SESSION_CLIENT = botocore.session.get_session().create_client("sqs")
 
 
@@ -86,7 +89,11 @@ class TestEventsHandler(TestCase):
             patch.object(Manager, "from_rules_document", return_value=manager),
             stub_boto_client(
                 SECURITYHUB_SESSION_CLIENT,
-                [BotoStubCall("batch_update_findings", PROCESSED, JSON_UPDATES)],
+                [
+                    BotoStubCall(
+                        "batch_update_findings", PROCESSED, JSON_UPDATES
+                    )
+                ],
             ),
         ):
             result = events.lambda_handler(event, FAKE_CONTEXT)
@@ -105,7 +112,9 @@ class TestEventsHandler(TestCase):
 
     def test_returns_skipped_and_does_not_raise_when_initialization_fails(self):
         event = {"detail": {"findings": [FINDING_GROOMED]}}
-        with patch.object(events, "load_rules", side_effect=RuntimeError("boom")):
+        with patch.object(
+            events, "load_rules", side_effect=RuntimeError("boom")
+        ):
             result = events.lambda_handler(event, FAKE_CONTEXT)
         self.assertEqual(result, {"finding_state": "skipped"})
 
@@ -117,7 +126,11 @@ class TestEventsHandler(TestCase):
             patch.object(Manager, "from_rules_document", return_value=manager),
             stub_boto_client(
                 SECURITYHUB_SESSION_CLIENT,
-                [BotoStubCall("batch_update_findings", UNPROCESSED, JSON_UPDATES)],
+                [
+                    BotoStubCall(
+                        "batch_update_findings", UNPROCESSED, JSON_UPDATES
+                    )
+                ],
             ),
         ):
             result = events.lambda_handler(event, FAKE_CONTEXT)
@@ -159,21 +172,27 @@ class TestTriggerHandler(TestCase):
         ]
         with (
             patch.dict(
-                "os.environ", {"SQS_QUEUE_URL": "https://sqs.example/q"}, clear=False
+                "os.environ",
+                {"SQS_QUEUE_URL": "https://sqs.example/q"},
+                clear=False,
             ),
             patch.object(
                 trigger,
                 "load_rules",
                 return_value={"ManagerConfig": manager_config, "Rules": rules},
             ),
-            patch.object(trigger, "get_sqs_client", return_value=SQS_SESSION_CLIENT),
+            patch.object(
+                trigger, "get_sqs_client", return_value=SQS_SESSION_CLIENT
+            ),
             stub_boto_client(SQS_SESSION_CLIENT, expected_calls),
         ):
             trigger.lambda_handler({}, FAKE_CONTEXT)
 
     def test_raises_on_failure(self):
         with (
-            patch.object(trigger, "load_rules", side_effect=RuntimeError("boom")),
+            patch.object(
+                trigger, "load_rules", side_effect=RuntimeError("boom")
+            ),
             self.assertRaises(RuntimeError),
         ):
             trigger.lambda_handler({}, FAKE_CONTEXT)
@@ -185,7 +204,9 @@ class TestWorkerHandler(TestCase):
             "Records": [
                 {
                     "messageId": "msg-1",
-                    "body": json.dumps({"ManagerConfig": {}, "Rules": [JSON_RULES[0]]}),
+                    "body": json.dumps(
+                        {"ManagerConfig": {}, "Rules": [JSON_RULES[0]]}
+                    ),
                 }
             ]
         }
@@ -198,7 +219,9 @@ class TestWorkerHandler(TestCase):
                     BotoStubCall(
                         "get_findings", {"Findings": [FINDING_GROOMED]}, FILTERS
                     ),
-                    BotoStubCall("batch_update_findings", PROCESSED, JSON_UPDATES),
+                    BotoStubCall(
+                        "batch_update_findings", PROCESSED, JSON_UPDATES
+                    ),
                 ],
             ),
         ):
@@ -214,7 +237,9 @@ class TestWorkerHandler(TestCase):
                 {"messageId": "msg-bad", "body": json.dumps({"Rules": []})},
                 {
                     "messageId": "msg-good",
-                    "body": json.dumps({"ManagerConfig": {}, "Rules": [JSON_RULES[0]]}),
+                    "body": json.dumps(
+                        {"ManagerConfig": {}, "Rules": [JSON_RULES[0]]}
+                    ),
                 },
             ]
         }
@@ -231,12 +256,18 @@ class TestWorkerHandler(TestCase):
                     BotoStubCall(
                         "get_findings", {"Findings": [FINDING_GROOMED]}, FILTERS
                     ),
-                    BotoStubCall("batch_update_findings", PROCESSED, JSON_UPDATES),
+                    BotoStubCall(
+                        "batch_update_findings", PROCESSED, JSON_UPDATES
+                    ),
                 ],
             ),
         ):
-            result = worker.lambda_handler(event, FAKE_CONTEXT)  # must not raise
-        self.assertEqual(result, {"batchItemFailures": [{"itemIdentifier": "msg-bad"}]})
+            result = worker.lambda_handler(
+                event, FAKE_CONTEXT
+            )  # must not raise
+        self.assertEqual(
+            result, {"batchItemFailures": [{"itemIdentifier": "msg-bad"}]}
+        )
 
     def test_forces_the_note_text_config_from_the_environment(self):
         rule = {

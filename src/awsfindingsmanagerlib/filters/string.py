@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, member
 from functools import partial
 from typing import ClassVar
 
@@ -16,14 +16,14 @@ def _str_prefix_ne_func(a: str, b: str) -> bool:
 class StringComparisons(Enum):
     """The available string comparison operations linked to their functions."""
 
-    EQUALS = partial(str.__eq__)
-    PREFIX = partial(str.startswith)
-    NOT_EQUALS = partial(str.__ne__)
-    PREFIX_NOT_EQUALS = partial(_str_prefix_ne_func)
+    EQUALS = member(partial(str.__eq__))
+    PREFIX = member(partial(str.startswith))
+    NOT_EQUALS = member(partial(str.__ne__))
+    PREFIX_NOT_EQUALS = member(partial(_str_prefix_ne_func))
 
 
 @dataclass
-class _StringLikeCriterion(Criterion):
+class _StringLikeCriterion(Criterion):  # pylint: disable=abstract-method
     """Dataclass representing a SecurityHub StringLike Criterion.
 
     Parameters
@@ -70,7 +70,9 @@ class StringCriterion(_StringLikeCriterion):
         return self.comparison_func(finding_value, self.Value)
 
 
-def _get_combined_comparison(criterions: tuple[_StringLikeCriterion, ...]) -> Callable:
+def _get_combined_comparison(
+    criterions: tuple[_StringLikeCriterion, ...],
+) -> Callable:
     negatives = tuple("NOT" in criterion.Comparison for criterion in criterions)
     if not any(negatives):
         return any
